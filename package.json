@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --check scripts/serve.mjs && node --check src/app.js && node --check src/core.js && node --check src/github.js && node --check src/monitor.js && node --test",
+    "test": "node --check scripts/serve.mjs && node --check src/app.js && node --check src/core.js && node --check src/github.js && node --check src/monitor.js && node --check src/server.js && node --check src/repository-service.js && node --test",
     "test:perf": "node scripts/perf-budget.mjs",
     "start": "node scripts/serve.mjs"
   }

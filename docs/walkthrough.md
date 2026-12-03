@@ -8,4 +8,4 @@
 6. Open **Guide**, download the Markdown onboarding notes, and mention the guide is generated locally.
 7. Show the Performance panel and explain its browser-local measurements.
 
-Use a small public repository for a fast demo. The scan reads source files from GitHub in the browser and does not store them.
+Use a small public repository for a fast demo. Run `npm start` first. The local backend reads source files from GitHub in memory, returns the capped sample to the browser, and does not persist it.

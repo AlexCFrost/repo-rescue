@@ -2,8 +2,9 @@
 
 ## Automated checks
 
-- `npm test` — JavaScript syntax checks plus core analysis unit tests
+- `npm test` — JavaScript syntax checks, core analysis unit tests, and backend HTTP integration tests
 - `npm run test:perf` — static asset budget and external-script check
+- `GET /api/health` and `GET /api/metrics` — local backend health and aggregate request timings
 
 ## Runtime signals
 
@@ -21,4 +22,4 @@ Open the in-app **Performance** panel or inspect `window.__reporescueMetrics` in
 
 ## Monitoring limits
 
-No remote error-reporting or analytics service is configured. This is intentional for a repo analyzer: source and interaction data remain in the browser. For a production pilot, add opt-in aggregate monitoring only after defining retention and privacy expectations.
+No remote error-reporting or analytics service is configured. Repository samples pass through the local Node process in memory; browser interaction metrics stay in the open tab. For a production pilot, add opt-in aggregate monitoring only after defining retention and privacy expectations.

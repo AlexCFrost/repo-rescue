@@ -1,6 +1,28 @@
-import {scoreFile} from "./core.js";
-const API="https://api.github.com",RAW="https://raw.githubusercontent.com";
-export function parseRepoInput(value){const s=value.trim().replace(/\.git$/i,"").replace(/\/$/,"");const m=s.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/([^/]+)\/([^/?#]+)/i)||s.match(/^([^/]+)\/([^/]+)$/);if(!m)throw Error("Enter a public GitHub URL or owner/repository.");return{owner:m[1],name:m[2]};}
-async function json(url){const r=await fetch(url,{headers:{Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}});if(r.status===404)throw Error("Repository not found or private. This demo supports public GitHub repositories.");if(r.status===403||r.status===429)throw Error("GitHub's public API rate limit was reached. Please try again later.");if(!r.ok)throw Error(`GitHub returned ${r.status}. Check the URL and try again.`);return r.json();}
-async function raw(owner,name,branch,path){const p=path.split("/").map(encodeURIComponent).join("/");const r=await fetch(`${RAW}/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/${encodeURIComponent(branch)}/${p}`);return r.ok?r.text():"";}
-export async function fetchRepository(input,onProgress=()=>{}){const{owner,name}=parseRepoInput(input);onProgress("Connecting to GitHub…");const repo=await json(`${API}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`);if(repo.private)throw Error("Private repositories aren't supported in this no-login version.");onProgress("Mapping repository tree…");const result=await json(`${API}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/git/trees/${encodeURIComponent(repo.default_branch)}?recursive=1`);if(result.truncated)throw Error("This repository is too large for a first-pass scan. Try a smaller project or package.");const tree=result.tree.filter(x=>x.type==="blob"&&!x.path.includes("/node_modules/")&&!x.path.startsWith("vendor/"));if(!tree.length)throw Error("No files found on the default branch.");const source=tree.filter(x=>/\.(js|jsx|ts|tsx|mjs|cjs|py|go|rs|java|rb|php|vue|svelte)$/i.test(x.path));const manifests=tree.filter(x=>/(^|\/)(package\.json|composer\.json)$/i.test(x.path)).slice(0,4);const ordered=[...tree].sort((a,b)=>scoreFile(b.path,b)-scoreFile(a.path,a));const selected=[...new Set([...manifests.map(x=>x.path),...ordered.filter(x=>source.some(y=>y.path===x.path)).slice(0,56).map(x=>x.path)])].slice(0,60),queue=[...selected],sources=new Map();let done=0;async function worker(){while(queue.length){const path=queue.shift();try{const text=await raw(owner,name,repo.default_branch,path);if(text)sources.set(path,text.slice(0,180000));}catch{}done++;if(done%8===0||done===selected.length)onProgress(`Reading source signals… ${done}/${selected.length}`);}}onProgress("Reading source signals…");await Promise.all(Array.from({length:6},worker));const rp=tree.find(x=>/^readme(?:\.[^.]+)?$/i.test(x.path))?.path,readme=rp?await raw(owner,name,repo.default_branch,rp).catch(()=>""):"";const manifestData=manifests.map(x=>{try{return JSON.parse(sources.get(x.path)||"{}");}catch{return{};}});return{repo,tree,sources,manifests:manifestData,readme};}
+export function parseRepoInput(value) {
+  const input = typeof value === "string" ? value.trim().replace(/\.git$/i, "").replace(/\/$/, "") : "";
+  const match = input.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/([^/]+)\/([^/?#]+)/i)
+    || input.match(/^([^/]+)\/([^/]+)$/);
+  if (!match) throw Error("Enter a public GitHub URL or owner/repository.");
+  return { owner: match[1], name: match[2] };
+}
+
+export async function fetchRepository(input, onProgress = () => {}) {
+  onProgress("Connecting to the RepoRescue backend…");
+  const response = await fetch("/api/analyze", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ repository: input }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Error(data.error || `RepoRescue returned ${response.status}.`);
+  onProgress(`Mapping ${data.tree.length} repository files…`);
+  return { ...data, sources: new Map(Object.entries(data.sources || {})) };
+}
+
+export async function fetchRepositoryFile(repository, branch, path) {
+  const params = new URLSearchParams({ repository, branch, path });
+  const response = await fetch(`/api/file?${params}`);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Error(data.error || `RepoRescue returned ${response.status}.`);
+  return data.content;
+}

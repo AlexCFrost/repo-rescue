@@ -1,30 +1,26 @@
 # RepoRescue
 
-**Understand any codebase.** Paste a public GitHub repository and get an interactive first-pass map: likely entry points, source files, local imports, dependency manifests, file explanations, and downloadable onboarding notes.
+**Understand any codebase.** Run a local full-stack tool that maps a public GitHub repository, suggests where to start, explains files, and generates onboarding notes.
 
-## Why this exists
+## Run locally
 
-Joining an unfamiliar repository creates a navigation problem before it creates a coding problem. RepoRescue makes a quick map of the project's observable structure, then points the developer to source files and evidence to read next.
-
-## Features
-
-- Analyze public GitHub repositories by URL or `owner/repository`.
-- Show file counts, language mix, likely launch files, manifest dependencies, and relative import links.
-- Explore Graph, Files, Flow, and generated Guide views.
-- Inspect source signals: detected imports, common function/class declarations, and a short source excerpt.
-- Ask a question and search the sampled files for matching lines with file paths as evidence.
-- Export a Markdown onboarding guide.
-- Use local browser timing/error signals from the Performance button.
-
-## Start locally
-
-Requires Node.js 18+ and network access to GitHub for repository scans.
+Requires Node.js 18+ and network access to GitHub.
 
 ```sh
 npm start
 ```
 
-Open [http://localhost:4173](http://localhost:4173), paste a public repository URL, and select **Analyze**. The **Sample repo** button loads `sindresorhus/ky`.
+Open [http://localhost:4173](http://localhost:4173), enter a public repository such as `sindresorhus/ky`, and select **Analyze**. The **Sample repo** button loads the same repository.
+
+## What it does
+
+- Scans public GitHub repository metadata and file trees through a local Node.js backend.
+- Builds an interactive dependency graph, file index, and likely entry-point flow.
+- Explains selected files using their path, imports, and source symbols.
+- Answers questions with matching file paths and line evidence from a capped source sample.
+- Generates downloadable Markdown onboarding notes.
+- Provides backend health and aggregate request metrics at `/api/health` and `/api/metrics`.
+- Shows browser timing and error signals in the **Performance** panel.
 
 ## Tests and performance
 
@@ -33,23 +29,25 @@ npm test
 npm run test:perf
 ```
 
-The tests cover path indexing, entry-point heuristics, dependency links, file explanations, question evidence, and generated onboarding notes. The performance script measures static source size and enforces an 80 KB budget with no third-party JavaScript. Browser timing and errors are exposed in `window.__reporescueMetrics`; signals stay local to the open tab.
+The test suite checks core analysis, JavaScript syntax, HTTP routes, backend repository analysis, validation, and file loading. The performance script enforces an 80 KB budget for browser assets with no third-party JavaScript.
 
-## Boundaries
+## Data and limits
 
-- This build analyzes public GitHub repositories only and uses GitHub's unauthenticated API. API rate limits apply.
-- Source files are fetched from GitHub and analyzed in the browser. RepoRescue does not upload or store source.
-- The Q&A panel is deterministic lexical search with citations to matching files and lines, not an LLM answer.
-- Import analysis is a first-pass heuristic and supports common JavaScript/TypeScript relative imports. It is not a complete build graph.
+- This demo accepts public GitHub repositories and uses the unauthenticated public API. GitHub rate limits apply.
+- The local backend fetches a sample of public source files into memory for the request, returns the results to the browser, then discards them. It does not write repository source to disk or provide authentication for remote users.
+- Q&A is deterministic lexical search with file and line evidence; it is not an LLM answer.
+- Import parsing is a first-pass heuristic for common JavaScript and TypeScript imports; it is not a complete build graph.
 - The orientation score counts README, manifests, conventional starts, tests, and CI files. It is not a code quality or security grade.
+- Keep the server bound to localhost for this demo. It is not hardened for public deployment.
 
 ## Project map
 
-- `src/github.js` — GitHub API and raw file fetch
-- `src/core.js` — path analysis, import graph, file explanations, search, onboarding generator
+- `src/server.js` — local HTTP API, static app server, request limits, health metrics
+- `src/repository-service.js` — public GitHub fetching and repository sampling
+- `src/core.js` — path analysis, imports, explanations, search, onboarding generator
 - `src/app.js` — browser interface and interactions
-- `src/monitor.js` — local performance/error signals
-- `docs/` — project scope, architecture, validation, and demo script
+- `src/monitor.js` — browser-local performance and error signals
+- `docs/` — architecture, quality evidence, sources, and walkthrough script
 
 ## License
 
