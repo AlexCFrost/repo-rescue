@@ -1,7 +1,7 @@
 # 60-second project walkthrough
 
 1. Open RepoRescue and paste a public GitHub URL (or choose **Sample repo**).
-2. Point out the overview metrics and visual dependency map. Click a circle to highlight its neighbors.
+2. Point out the overview metrics and visual dependency map. Click a circle to highlight its neighbors; clear it by clicking the selected circle again, empty map space, Escape, or **Clear**.
 3. Inspect the node’s imports and dependents, then click a connection to jump to that file.
 4. Switch to **Start here** to see heuristic entry-point suggestions.
 5. Ask “where is request handled?” and show file paths plus matching line evidence.

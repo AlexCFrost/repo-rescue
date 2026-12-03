@@ -15,7 +15,7 @@ Open [http://localhost:4173](http://localhost:4173), enter a public repository s
 ## What it does
 
 - Scans public GitHub repository metadata and file trees through a local Node.js backend.
-- Builds an interactive dependency graph, file index, and likely entry-point flow. Clicking a graph node highlights its direct neighbors and opens import/dependent lists; selecting a connection jumps to that node.
+- Builds an interactive dependency graph, file index, and likely entry-point flow. The graph is grouped into folder clusters. Clicking a node highlights its direct neighbors and opens import/dependent lists; selecting a connection jumps to that node. Clear a selection by clicking the node again, clicking empty map space, pressing Escape, or using Clear.
 - Explains selected files using their path, imports, and source symbols.
 - Answers questions with matching file paths and line evidence from a capped source sample.
 - Generates downloadable Markdown onboarding notes.

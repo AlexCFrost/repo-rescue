@@ -21,3 +21,23 @@
 .connection-index{color:#5f7970;font-size:7px}
 .connection-link b{color:var(--mint);font-size:10px}
 .connection-empty{display:block;padding:7px 2px;color:#67736e;font-size:9px}
+
+/* Folder-cluster graph refresh */
+.graph-svg.clustered-graph{display:block;width:100%;height:auto;min-height:0;transform:none!important}
+.graph-background{fill:transparent;cursor:default}
+.folder-cluster rect{fill:#101516;stroke:#283230;stroke-width:1}
+.folder-title{fill:#b7c7c0;font:10px ui-monospace,monospace;font-weight:700}
+.folder-count{fill:#64736c;font:7px ui-monospace,monospace;letter-spacing:.08em}
+.dependency-edge{stroke:#75847d50;stroke-width:1.1;fill:none;pointer-events:none}
+.dependency-edge.edge-muted{opacity:.18}
+.dependency-edge.edge-active{stroke:#18e2b0;stroke-width:2;opacity:.95}
+.dependency-edge.edge-in{stroke:#78aaff}
+#map-arrow path{fill:#7fe8c8}
+.graph-node.is-dimmed{opacity:.48}
+.graph-node.is-selected{opacity:1}
+.graph-node.is-selected circle{transform:scale(1.12);stroke:#dffff5;stroke-width:2;filter:drop-shadow(0 0 8px #18e2b099)}
+.graph-node.is-neighbor{opacity:1}
+.graph-node.is-neighbor circle{stroke:#9fc2ff;stroke-width:2;filter:drop-shadow(0 0 5px #73a9ff66)}
+.graph-node .entry-halo{fill:none;stroke:#ffb676;stroke-width:1.5;stroke-dasharray:2 2;pointer-events:none}
+.canvas-actions button.clear-focus{width:auto;padding:0 8px;color:var(--mint);font:8px ui-monospace,monospace}
+.canvas-actions button.clear-focus[hidden]{display:none}
