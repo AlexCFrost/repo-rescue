@@ -14,11 +14,12 @@ Open the in-app **Performance** panel or inspect `window.__reporescueMetrics` in
 
 1. Load `sindresorhus/ky` with **Sample repo**.
 2. Confirm file and import counts populate and the graph renders nodes.
-3. Select a graph node and inspect path, imports, and source sample.
-4. Open **Start here** and select an entry point.
-5. Ask “where is request handled?” and open a cited result.
-6. Switch to **Guide** and download the generated Markdown.
-7. Try an invalid repository URL and confirm the error is readable.
+3. Click a graph node and confirm its neighbors highlight and its import/dependent lists appear.
+4. Click a connection to jump to that file and compare its neighborhood.
+5. Open **Start here** and select an entry point.
+6. Ask “where is request handled?” and open a cited result.
+7. Switch to **Guide** and download the generated Markdown.
+8. Try an invalid repository URL and confirm the error is readable.
 
 ## Monitoring limits
 

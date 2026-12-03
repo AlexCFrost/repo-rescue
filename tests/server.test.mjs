@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createApplicationServer } from "../src/server.js";
+import { Readable } from "node:stream";
+import { createApplicationHandler } from "../src/server.js";
 
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -26,47 +27,46 @@ function githubFixture(url) {
   return new Response("Not found", { status: 404 });
 }
 
-async function withServer(t, fetchImpl = githubFixture) {
-  const server = createApplicationServer({ root: process.cwd(), fetchImpl });
-  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-  t.after(() => new Promise(resolve => server.close(resolve)));
-  return `http://127.0.0.1:${server.address().port}`;
+function createRequest(handler, method, url, body) {
+  const req = Readable.from(body === undefined ? [] : [Buffer.from(JSON.stringify(body))]);
+  Object.assign(req, { method, url, socket: { remoteAddress: "127.0.0.1" } });
+  const res = {
+    status: 0,
+    headers: {},
+    body: "",
+    writeHead(status, headers) { this.status = status; this.headers = headers; },
+    end(body = "") { this.body = Buffer.isBuffer(body) ? body.toString("utf8") : String(body); },
+  };
+  return handler(req, res).then(() => res);
 }
 
-test("serves the UI and backend health status", async t => {
-  const base = await withServer(t);
-  const [home, health] = await Promise.all([fetch(base), fetch(`${base}/api/health`)]);
+test("serves the UI and backend health status", async () => {
+  const handler = createApplicationHandler({ root: process.cwd(), fetchImpl: githubFixture });
+  const home = await createRequest(handler, "GET", "/");
+  const health = await createRequest(handler, "GET", "/api/health");
   assert.equal(home.status, 200);
-  assert.match(await home.text(), /Understand any codebase/);
-  assert.equal(home.headers.get("x-frame-options"), "DENY");
-  assert.deepEqual(await health.json().then(data => data.status), "ok");
+  assert.match(home.body, /Understand any codebase/);
+  assert.equal(home.headers["X-Frame-Options"], "DENY");
+  assert.equal(JSON.parse(health.body).status, "ok");
 });
 
-test("analyzes a public repository through the backend API", async t => {
-  const base = await withServer(t);
-  const response = await fetch(`${base}/api/analyze`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ repository: "https://github.com/demo/app" }),
-  });
-  const result = await response.json();
+test("analyzes a public repository through the backend API", async () => {
+  const handler = createApplicationHandler({ root: process.cwd(), fetchImpl: githubFixture });
+  const response = await createRequest(handler, "POST", "/api/analyze", { repository: "https://github.com/demo/app" });
+  const result = JSON.parse(response.body);
   assert.equal(response.status, 200);
   assert.equal(result.repo.full_name, "demo/app");
   assert.ok(result.sources["src/main.ts"]);
   assert.ok(result.manifests[0].dependencies.tiny);
 });
 
-test("validates input and loads a source file via the backend", async t => {
-  const base = await withServer(t);
-  const invalid = await fetch(`${base}/api/analyze`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ repository: "not a repository" }),
-  });
+test("validates input and loads a source file via the backend", async () => {
+  const handler = createApplicationHandler({ root: process.cwd(), fetchImpl: githubFixture });
+  const invalid = await createRequest(handler, "POST", "/api/analyze", { repository: "not a repository" });
   assert.equal(invalid.status, 400);
   const params = new URLSearchParams({ repository: "demo/app", branch: "main", path: "src/util.ts" });
-  const loaded = await fetch(`${base}/api/file?${params}`);
-  assert.match((await loaded.json()).content, /function add/);
+  const loaded = await createRequest(handler, "GET", `/api/file?${params}`);
+  assert.match(JSON.parse(loaded.body).content, /function add/);
   const traversal = new URLSearchParams({ repository: "demo/app", branch: "main", path: "../secret" });
-  assert.equal((await fetch(`${base}/api/file?${traversal}`)).status, 400);
+  assert.equal((await createRequest(handler, "GET", `/api/file?${traversal}`)).status, 400);
 });
