@@ -1,0 +1,11 @@
+# 60-second project walkthrough
+
+1. Open RepoRescue and paste a public GitHub URL (or choose **Sample repo**).
+2. Point out the overview metrics and the visual dependency map.
+3. Select a node to see why it was surfaced, its imports, symbols, and source lines.
+4. Switch to **Start here** to see heuristic entry-point suggestions.
+5. Ask “where is request handled?” and show file paths plus matching line evidence.
+6. Open **Guide**, download the Markdown onboarding notes, and mention the guide is generated locally.
+7. Show the Performance panel and explain its browser-local measurements.
+
+Use a small public repository for a fast demo. The scan reads source files from GitHub in the browser and does not store them.
